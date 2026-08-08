@@ -78,7 +78,7 @@ class ConcurrentEmployeeDataLoadServiceTest {
     }
 
     @Test
-    void getAllEmployees_shouldReturnUniqueEmployeesList() {
+    void getAllEmployees_shouldKeepStructurallyDuplicateEmployeesFromDifferentSources() {
         Employee firstEmployee = Employee.builder().id("U-1").build();
         Employee secondEmployee = Employee.builder().id("U-1").build();
         Employee thirdEmployee = Employee.builder().id("U-2").build();
@@ -94,7 +94,7 @@ class ConcurrentEmployeeDataLoadServiceTest {
 
         List<Employee> actualResult = sut.getAllEmployees();
 
-        assertThat(actualResult).containsExactlyInAnyOrder(firstEmployee, thirdEmployee);
+        assertThat(actualResult).containsExactlyInAnyOrder(firstEmployee, secondEmployee, thirdEmployee);
     }
 
     @Test

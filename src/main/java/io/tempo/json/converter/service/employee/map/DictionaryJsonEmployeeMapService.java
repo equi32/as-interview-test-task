@@ -1,6 +1,8 @@
 package io.tempo.json.converter.service.employee.map;
 
 import io.tempo.json.converter.dto.Employee;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -14,11 +16,18 @@ import java.util.stream.Collectors;
 @Service
 public class DictionaryJsonEmployeeMapService implements JsonEmployeeMapService {
 
+    private static final Logger log = LoggerFactory.getLogger(DictionaryJsonEmployeeMapService.class);
+
     private final ObjectMapper objectMapper;
 
     @Autowired
     public DictionaryJsonEmployeeMapService(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
+    }
+
+    @Override
+    public boolean supports(JsonNode root) {
+        return root.path("users").isObject();
     }
 
     @Override
@@ -28,7 +37,7 @@ public class DictionaryJsonEmployeeMapService implements JsonEmployeeMapService 
             JsonNode usersMap = root.path("users");
 
             if (usersMap.isEmpty()) {
-                System.err.println("Employees JSON is not correct: " + root);
+                log.warn("Employees JSON is not correct: {}", root);
                 return Collections.emptyList();
             }
 
@@ -36,7 +45,7 @@ public class DictionaryJsonEmployeeMapService implements JsonEmployeeMapService 
                     .map(this::mapToEmployee)
                     .collect(Collectors.toList());
         } catch (Exception exception) {
-            System.err.println(exception.getMessage());
+            log.error("Failed to parse dictionary JSON payload", exception);
             return Collections.emptyList();
         }
     }

@@ -1,6 +1,8 @@
 package io.tempo.json.converter.service.employee.map;
 
 import io.tempo.json.converter.dto.Employee;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -13,6 +15,8 @@ import java.util.stream.Collectors;
 @Service
 public class NestedJsonEmployeeMapService implements JsonEmployeeMapService {
 
+    private static final Logger log = LoggerFactory.getLogger(NestedJsonEmployeeMapService.class);
+
     private static final String ACTIVE = "active";
 
     private final ObjectMapper objectMapper;
@@ -23,13 +27,18 @@ public class NestedJsonEmployeeMapService implements JsonEmployeeMapService {
     }
 
     @Override
+    public boolean supports(JsonNode root) {
+        return root.path("data").path("employees").isArray();
+    }
+
+    @Override
     public List<Employee> parseFromJson(String json) {
         try {
             JsonNode root = objectMapper.readTree(json);
             JsonNode employees = root.path("data").path("employees");
 
             if (!employees.isArray()) {
-                System.err.println("Employees JSON is not correct: " + root);
+                log.warn("Employees JSON is not correct: {}", root);
                 return Collections.emptyList();
             }
 
@@ -37,7 +46,7 @@ public class NestedJsonEmployeeMapService implements JsonEmployeeMapService {
                     .map(this::mapToEmployee)
                     .collect(Collectors.toList());
         } catch (Exception exception) {
-            System.err.println(exception.getMessage());
+            log.error("Failed to parse nested JSON payload", exception);
             return Collections.emptyList();
         }
     }

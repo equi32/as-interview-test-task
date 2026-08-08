@@ -52,9 +52,7 @@ class NestedJsonEmployeeMapServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"{", "{}", "["})
-    void parseFromJson_shouldReturnEmptyList_whenJsonIsIncorrect() {
-        String json = "{";
-
+    void parseFromJson_shouldReturnEmptyList_whenJsonIsIncorrect(String json) {
         List<Employee> actualResult = sut.parseFromJson(json);
 
         assertThat(actualResult).isEmpty();

@@ -32,20 +32,20 @@ public class DesignSourceDAO implements DataSourceDAO {
             "  }\n" +
             "}";
 
-    private static String DATA;
+    private String data = DEFAULT;
 
     @Override
     public void reset() {
-        DATA = DEFAULT;
+        data = DEFAULT;
     }
 
     @Override
     public void setData(String json) {
-        DATA = json;
+        data = json;
     }
 
     @Override
     public String getData() {
-        return DATA;
+        return data;
     }
 }

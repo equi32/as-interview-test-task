@@ -2,9 +2,12 @@ package io.tempo.json.converter.service.employee.map;
 
 import io.tempo.json.converter.dto.ArrayEmployeeDTO;
 import io.tempo.json.converter.dto.Employee;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.Collections;
@@ -13,6 +16,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class ArrayJsonEmployeeMapService implements JsonEmployeeMapService {
+
+    private static final Logger log = LoggerFactory.getLogger(ArrayJsonEmployeeMapService.class);
 
     private static final TypeReference<List<ArrayEmployeeDTO>> ARRAY_TYPE_REFERENCE = new TypeReference<>(){};
 
@@ -24,6 +29,11 @@ public class ArrayJsonEmployeeMapService implements JsonEmployeeMapService {
     }
 
     @Override
+    public boolean supports(JsonNode root) {
+        return root.isArray();
+    }
+
+    @Override
     public List<Employee> parseFromJson(String json) {
         try {
             return objectMapper.readValue(json, ARRAY_TYPE_REFERENCE)
@@ -31,7 +41,7 @@ public class ArrayJsonEmployeeMapService implements JsonEmployeeMapService {
                     .map(this::mapToEmployee)
                     .collect(Collectors.toList());
         } catch (Exception exception) {
-            System.err.println(exception.getMessage());
+            log.error("Failed to parse array JSON payload", exception);
             return Collections.emptyList();
         }
     }
